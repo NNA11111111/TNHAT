@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard & Quiz Tiếng Nhật N3 – Dũng Mori & Trung Cấp</title>
+
+  <!-- Google Fonts: Japanese + Latin -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            darkbg: '#1a1a1a',
+            cardbg: '#242424',
+            cardbgHover: '#2a2a2a',
+            bordercol: '#333333',
+            gold: '#d4af37',
+            goldLight: '#f0d060',
+            goldDim: '#a8862a',
+            greenAccent: '#4caf7d',
+            blueAccent: '#5b9de0',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 + ReactDOM + Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Local fallback data -->
+  <script src="data.js"></script>
+
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background-color: #1a1a1a;
+      color: #e8e8e8;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ===== INTERACTIVE STRIPED MASK ===== */
+    /* Exact formula: repeating-linear-gradient(45deg, #444, #444 10px, #333 10px, #333 20px) */
+    .striped-mask,
+    ruby > rt {
+      display: inline-block;
+      background: repeating-linear-gradient(45deg, #444, #444 10px, #333 10px, #333 20px) !important;
+      color: transparent !important;
+      text-shadow: none !important;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      min-width: 1.6em;
+      min-height: 1.1em;
+      vertical-align: middle;
+      transition: background 0.2s ease, color 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* Revealed on hover or via .revealed class (click) */
+    .striped-mask:hover,
+    .striped-mask.revealed,
+    ruby > rt:hover,
+    ruby > rt.revealed {
+      background: transparent !important;
+      color: #f0d060 !important;
+      box-shadow: none !important;
+    }
+
+    /* ===== RUBY / FURIGANA POSITIONING ===== */
+    ruby {
+      ruby-position: over;
+      display: inline-flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      vertical-align: bottom;
+      margin: 0 1.5px;
+    }
+    ruby > rt {
+      font-size: 0.62em;
+      line-height: 1.2;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 600;
+      text-align: center;
+      padding: 0 3px;
+      margin-bottom: 2px;
+    }
+
+    /* ===== 3D CARD FLIP ANIMATION ===== */
+    .perspective-card {
+      perspective: 1200px;
+    }
+    .card-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1.1);
+    }
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-face.back {
+      transform: rotateY(180deg);
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1a1a; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    /* ===== BADGE ===== */
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ===== MICRO ANIMATIONS ===== */
+    @keyframes pulseCorrect {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .anim-correct {
+      animation: pulseCorrect 0.35s ease-out;
+    }
+    .anim-wrong {
+      animation: shakeWrong 0.4s ease-out;
+    }
+    .anim-fadein {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-darkbg text-gray-200 antialiased flex flex-col h-screen overflow-hidden">
+
+  <div id="root" class="flex flex-col flex-1 min-h-0"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+    // ─────────────────────────────────────────────────────────────────────
+    // UTILITY: TTS SPEECH SYNTHESIS
+    // ─────────────────────────────────────────────────────────────────────
+    function speakJP(text) {
+      if (!window.speechSynthesis || !text) return;
+      window.speechSynthesis.cancel();
+      const clean = stripFurigana(text).replace(/[a-zA-ZÀ-ỹà-ỹ\(\)\[\]（）]/g, ' ').trim();
+      const u = new SpeechSynthesisUtterance(clean || text);
+      u.lang = 'ja-JP';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // UTILITY: SOUND EFFECTS (Web Audio API Synthesizer)
+    // ─────────────────────────────────────────────────────────────────────
+    function playChime(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16); // G5
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, ctx.currentTime);
+          osc.frequency.setValueAtTime(170, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.28);
+        }
+      } catch (e) {
+        // Fallback silently if audio context not supported or restricted
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // UTILITY: STRIP FURIGANA & HTML TAGS (STRICT RAW JAPANESE)
+    // ─────────────────────────────────────────────────────────────────────
+    function stripFurigana(str) {
+      if (!str) return '';
+      // Remove <rt>...</rt> annotations first so readings don't merge into text
+      let clean = String(str).replace(/<rt>[\s\S]*?<\/rt>/gi, '');
+      // Strip remaining HTML tags
+      clean = clean.replace(/<[^>]+>/g, '');
+      return clean.trim();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // STRIPED MASK INLINE COMPONENT
+    // ─────────────────────────────────────────────────────────────────────
+    function StripedMask({ children, className = '', defaultRevealed = false }) {
+      const [revealed, setRevealed] = useState(defaultRevealed);
+      return (
+        <span
+          className={`striped-mask ${revealed ? 'revealed' : ''} ${className}`}
+          onClick={(e) => { e.stopPropagation(); setRevealed(r => !r); }}
+          title={revealed ? 'Nhấp để ẩn' : 'Nhấp để xem'}
+        >
+          {children}
+        </span>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // HTML WITH RUBY COMPONENT (Enables click-to-reveal on <rt>)
+    // ─────────────────────────────────────────────────────────────────────
+    function RubyContent({ html, className = '' }) {
+      const containerRef = useRef(null);
+
+      useEffect(() => {
+        if (!containerRef.current) return;
+        const rts = containerRef.current.querySelectorAll('rt');
+        rts.forEach(rt => {
+          rt.onclick = (e) => {
+            e.stopPropagation();
+            rt.classList.toggle('revealed');
+          };
+          rt.title = 'Nhấp/Rê chuột để xem Furigana';
+        });
+      }, [html]);
+
+      return (
+        <span
+          ref={containerRef}
+          className={className}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // KANJI FRONT CARD
+    // ─────────────────────────────────────────────────────────────────────
+    function KanjiFront({ card, groupLabel }) {
+      const allReadings = [...(card.on || []), ...(card.kun || [])];
+      return (
+        <div className="flex flex-col h-full p-6 select-none justify-between">
+          <div className="flex items-center justify-between">
+            <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
+              {groupLabel}
+            </span>
+            <span className="text-xs font-semibold text-gray-400">
+              Âm Hán Việt &amp; Nghĩa?
+            </span>
+          </div>
+
+          {allReadings.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-2 mt-2">
+              {(card.on || []).map((r, i) => (
+                <StripedMask key={`on-${i}`} className="px-2.5 py-0.5 rounded font-jp text-sm font-bold text-goldLight">
+                  <span>{r}</span>
+                </StripedMask>
+              ))}
+              {(card.kun || []).map((r, i) => (
+                <StripedMask key={`kun-${i}`} className="px-2.5 py-0.5 rounded font-jp text-sm text-gray-300">
+                  <span>{r}</span>
+                </StripedMask>
+              ))}
+            </div>
+          )}
+
+          <div className="flex-1 flex flex-col items-center justify-center my-2">
+            <div
+              className="font-jp font-black select-none text-goldLight"
+              style={{
+                fontSize: 'clamp(5.5rem, 18vw, 9.5rem)',
+                textShadow: '0 0 50px rgba(212,175,55,0.25)',
+                lineHeight: 1
+              }}
+            >
+              {card.character}
+            </div>
+          </div>
+
+          <div className="text-center mt-2 text-xs text-gray-500">
+            Đoán âm Hán Việt và nghĩa · Bấm ô sọc để xem cách đọc · Space để lật
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // KANJI BACK CARD
+    // ─────────────────────────────────────────────────────────────────────
+    function KanjiBack({ card, onSpeak }) {
+      const allReadings = [...(card.on || []), ...(card.kun || [])];
+      return (
+        <div className="flex flex-col h-full p-5 gap-3 overflow-y-auto">
+          <div className="flex items-center gap-4 pb-3" style={{ borderBottom: '1px solid #333' }}>
+            <span className="font-jp font-black text-goldLight" style={{ fontSize: '3.5rem', lineHeight: 1 }}>
+              {card.character}
+            </span>
+            <div>
+              <div className="font-bold tracking-widest text-gold text-2xl">
+                {card.hanviet}
+              </div>
+              <div className="text-xs text-gray-400">Âm Hán Việt</div>
+            </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); onSpeak(card.character); }}
+              className="ml-auto p-2.5 rounded-xl transition-all hover:text-gold"
+              style={{ background: '#2e2e2e', color: '#888' }}
+              title="Phát âm chữ Hán"
+            >
+              🔊
+            </button>
+          </div>
+
+          <div>
+            <div className="badge mb-1" style={{ background: '#1a2e1a', color: '#4caf7d', border: '1px solid #2a5a2a' }}>
+              Ý NGHĨA
+            </div>
+            <div className="text-base font-semibold text-gray-100">{card.meaning || '—'}</div>
+          </div>
+
+          {allReadings.length > 0 && (
+            <div>
+              <div className="badge mb-1.5" style={{ background: '#1a1a2e', color: '#5b9de0', border: '1px solid #2a3a5a' }}>
+                ÂM ĐỌC (ON / KUN)
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(card.on || []).map((r, i) => (
+                  <StripedMask key={`on-${i}`} className="px-2.5 py-1 rounded font-jp font-bold text-sm text-goldLight">
+                    <span>{r}</span>
+                  </StripedMask>
+                ))}
+                {(card.kun || []).map((r, i) => (
+                  <StripedMask key={`kun-${i}`} className="px-2.5 py-1 rounded font-jp text-sm text-gray-300">
+                    <span>{r}</span>
+                  </StripedMask>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {card.examples?.length > 0 && (
+            <div className="flex flex-col gap-1.5 flex-1">
+              <div className="badge mb-1" style={{ background: '#2e1a00', color: '#d4af37', border: '1px solid #5a3a00' }}>
+                VÍ DỤ TỪ GHÉP ({card.examples.length})
+              </div>
+              <div className="flex flex-col gap-2 overflow-y-auto pr-1">
+                {card.examples.map((ex, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between gap-3 p-2.5 rounded-xl"
+                    style={{ background: '#1e1e1e', border: '1px solid #2e2e2e' }}
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="font-jp text-lg font-bold text-gray-100">
+                          <RubyContent html={ex.furigana_html || ex.word} />
+                        </span>
+                        {ex.reading && (
+                          <span className="text-xs text-gray-500 font-jp">
+                            【{ex.reading}】
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-gray-400 mt-1">{ex.meaning}</div>
+                    </div>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); speakJP(ex.word); }}
+                      className="p-2 rounded-lg text-sm text-gray-500 hover:text-gold transition-colors flex-shrink-0"
+                      style={{ background: '#282828' }}
+                      title={`Phát âm: ${ex.word}`}
+                    >
+                      🔊
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // VOCAB FRONT CARD
+    // ─────────────────────────────────────────────────────────────────────
+    function VocabFront({ card, courseLabel, groupLabel }) {
+      const displayWord = card.word || card.front || '';
+      return (
+        <div className="flex flex-col h-full p-6 select-none justify-between">
+          <div className="flex items-start justify-between mb-4">
+            <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
+              {courseLabel} · {groupLabel}
+            </span>
+            <span className="text-xs font-semibold text-gray-500">Nghĩa?</span>
+          </div>
+
+          <div className="flex-1 flex flex-col items-center justify-center gap-4">
+            {card.reading && card.reading !== displayWord && (
+              <StripedMask className="px-3 py-1 rounded-lg font-jp text-lg font-bold text-goldLight">
+                <span>{card.reading}</span>
+              </StripedMask>
+            )}
+
+            <div
+              className="font-jp font-bold text-center leading-tight break-words text-goldLight"
+              style={{
+                fontSize: displayWord.length > 8 ? '2.3rem' : '3.6rem',
+                maxWidth: '90%',
+                textShadow: '0 0 35px rgba(212,175,55,0.2)'
+              }}
+            >
+              {displayWord}
+            </div>
+          </div>
+
+          <div className="text-center mt-2 text-xs text-gray-500">
+            Đoán nghĩa · Bấm ô sọc để xem cách đọc · Space để lật
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // VOCAB BACK CARD
+    // ─────────────────────────────────────────────────────────────────────
+    function VocabBack({ card, onSpeak }) {
+      const displayWord = card.word || card.front || '';
+      return (
+        <div className="flex flex-col h-full p-6 gap-4 overflow-y-auto">
+          <div className="flex items-start justify-between pb-3" style={{ borderBottom: '1px solid #333' }}>
+            <div className="flex-1 pr-2">
+              <div className="font-jp font-bold text-2xl text-goldLight">
+                <RubyContent html={card.furigana_html || displayWord} />
+              </div>
+              {card.reading && (
+                <div className="text-sm font-jp text-gray-400 mt-2 flex items-center gap-2">
+                  <span>Cách đọc:</span>
+                  <StripedMask className="px-2.5 py-0.5 rounded font-jp font-semibold text-gold">
+                    <span>【{card.reading}】</span>
+                  </StripedMask>
+                </div>
+              )}
+            </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); onSpeak(card.reading || displayWord); }}
+              className="p-2.5 rounded-xl transition-colors hover:text-gold flex-shrink-0"
+              style={{ background: '#2e2e2e', color: '#888' }}
+              title="Phát âm từ vựng"
+            >
+              🔊
+            </button>
+          </div>
+
+          <div>
+            <div className="badge mb-1.5" style={{ background: '#1a2e1a', color: '#4caf7d', border: '1px solid #2a5a2a' }}>
+              NGHĨA TIẾNG VIỆT
+            </div>
+            <div className="text-lg font-medium text-gray-100 leading-relaxed">
+              {card.meaning || '—'}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // GRAMMAR FRONT CARD
+    // ─────────────────────────────────────────────────────────────────────
+    function GrammarFront({ card, groupLabel }) {
+      const displayStructure = card.front || card.structure || '';
+      return (
+        <div className="flex flex-col h-full p-6 select-none justify-between">
+          <div className="flex items-start justify-between mb-4">
+            <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
+              Ngữ Pháp · {groupLabel}
+            </span>
+            <span className="text-xs font-semibold text-gray-500">Ý nghĩa &amp; Cách dùng?</span>
+          </div>
+
+          <div className="flex-1 flex flex-col items-center justify-center gap-3">
+            <div
+              className="font-jp font-bold text-center leading-tight break-words text-goldLight"
+              style={{
+                fontSize: displayStructure.length > 25 ? '1.35rem' : '1.85rem',
+                maxWidth: '92%',
+                textShadow: '0 0 30px rgba(212,175,55,0.2)'
+              }}
+            >
+              {displayStructure}
+            </div>
+          </div>
+
+          <div className="text-center mt-2 text-xs text-gray-500">
+            Đoán ý nghĩa và cách dùng ngữ pháp · Space để lật
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // GRAMMAR BACK CARD
+    // ─────────────────────────────────────────────────────────────────────
+    function GrammarBack({ card, onSpeak }) {
+      const displayStructure = card.front || card.structure || '';
+      const examples = card.examples || [];
+      const primaryEx = examples[0] || {};
+      const jpSentence = primaryEx.japanese || (card.example ? card.example.split('\n→ ')[0] : '');
+      const vnSentence = primaryEx.vietnamese || (card.example ? card.example.split('\n→ ')[1] : '');
+      const rubySentence = primaryEx.furigana_html || jpSentence;
+
+      return (
+        <div className="flex flex-col h-full p-5 gap-3 overflow-y-auto">
+          <div className="flex items-start justify-between pb-3" style={{ borderBottom: '1px solid #333' }}>
+            <div className="flex-1 pr-2">
+              <div className="font-jp font-bold text-xl text-goldLight leading-snug">
+                {displayStructure}
+              </div>
+            </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); onSpeak(displayStructure); }}
+              className="p-2.5 rounded-xl ml-2 flex-shrink-0 transition-colors hover:text-gold"
+              style={{ background: '#2e2e2e', color: '#888' }}
+              title="Phát âm cấu trúc"
+            >
+              🔊
+            </button>
+          </div>
+
+          <div>
+            <div className="badge mb-1.5" style={{ background: '#1a2e1a', color: '#4caf7d', border: '1px solid #2a5a2a' }}>
+              Ý NGHĨA &amp; CÁCH DÙNG
+            </div>
+            <div className="text-base font-semibold text-gray-100 leading-relaxed">
+              {card.meaning || '—'}
+            </div>
+          </div>
+
+          {(jpSentence || vnSentence) && (
+            <div className="flex-1 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="badge" style={{ background: '#2e1a00', color: '#d4af37', border: '1px solid #5a3a00' }}>
+                  CÂU VÍ DỤ TIÊU BIỂU
+                </span>
+                {jpSentence && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); speakJP(jpSentence); }}
+                    className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg transition-colors hover:text-gold hover:border-gold"
+                    style={{ background: '#252525', color: '#888', border: '1px solid #333' }}
+                    title="Nghe câu ví dụ"
+                  >
+                    🔊 Nghe câu
+                  </button>
+                )}
+              </div>
+              <div
+                className="p-3.5 rounded-xl font-jp flex flex-col gap-2"
+                style={{ background: '#181818', border: '1px solid #282828' }}
+              >
+                <div className="text-gray-100 text-base leading-relaxed">
+                  <RubyContent html={rubySentence} />
+                </div>
+                {vnSentence && (
+                  <div className="text-gray-400 text-sm leading-relaxed border-t border-[#282828] pt-2">
+                    → {vnSentence}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // REVERSE MODE FRONT CARD (Việt → Nhật)
+    // ─────────────────────────────────────────────────────────────────────
+    function ReverseFront({ card, typeLabel, groupLabel }) {
+      return (
+        <div className="flex flex-col h-full p-6 select-none justify-between">
+          <div className="flex items-start justify-between mb-4">
+            <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
+              {typeLabel} · {groupLabel}
+            </span>
+            <span className="text-xs font-semibold text-gray-500">Chữ Nhật?</span>
+          </div>
+
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center text-gray-100 text-xl font-semibold max-w-[88%] leading-relaxed">
+              {card.meaning || (card.hanviet ? `Âm Hán Việt: ${card.hanviet}` : '—')}
+            </div>
+          </div>
+
+          <div className="text-center mt-2 text-xs text-gray-500">
+            Đoán từ tiếng Nhật · Space để lật thẻ
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // MAIN FLASHCARD COMPONENT
+    // ─────────────────────────────────────────────────────────────────────
+    function Flashcard({ card, courseId, studyType, groupLabel, isFlipped, isReverse, onFlip }) {
+      const isKanji = studyType === 'kanji';
+      const isGrammar = studyType === 'grammar';
+      const courseLabel = courseId === 'dungmori' ? 'Dũng Mori' : 'Trung Cấp';
+      const typeLabel = isKanji ? 'Hán Tự' : isGrammar ? 'Ngữ Pháp' : 'Từ Vựng';
+
+      let frontContent;
+      if (isReverse) {
+        frontContent = <ReverseFront card={card} typeLabel={typeLabel} groupLabel={groupLabel} />;
+      } else if (isKanji) {
+        frontContent = <KanjiFront card={card} groupLabel={groupLabel} />;
+      } else if (isGrammar) {
+        frontContent = <GrammarFront card={card} groupLabel={groupLabel} />;
+      } else {
+        frontContent = <VocabFront card={card} courseLabel={courseLabel} groupLabel={groupLabel} />;
+      }
+
+      let backContent;
+      if (isKanji) {
+        backContent = <KanjiBack card={card} onSpeak={speakJP} />;
+      } else if (isGrammar) {
+        backContent = <GrammarBack card={card} onSpeak={speakJP} />;
+      } else {
+        backContent = <VocabBack card={card} onSpeak={speakJP} />;
+      }
+
+      return (
+        <div
+          className="perspective-card w-full"
+          style={{ height: 490 }}
+          onClick={onFlip}
+        >
+          <div className={`card-inner w-full h-full relative ${isFlipped ? 'flipped' : ''}`}>
+            {/* FRONT */}
+            <div
+              className="card-face absolute inset-0 rounded-2xl cursor-pointer"
+              style={{
+                background: '#242424',
+                border: '1px solid #333333',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
+              }}
+            >
+              {frontContent}
+            </div>
+            {/* BACK */}
+            <div
+              className="card-face back absolute inset-0 rounded-2xl cursor-pointer"
+              style={{
+                background: '#242424',
+                border: '1px solid #d4af37',
+                boxShadow: '0 10px 40px rgba(212,175,55,0.15)'
+              }}
+            >
+              {backContent}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // LIST VIEW COMPONENT
+    // ─────────────────────────────────────────────────────────────────────
+    function ListView({ cards, studyType, currentIdx, learnedSet, onJump, searchTerm, setSearchTerm }) {
+      const isKanji = studyType === 'kanji';
+      const isGrammar = studyType === 'grammar';
+
+      const filtered = useMemo(() => {
+        if (!searchTerm.trim()) return cards;
+        const q = searchTerm.toLowerCase();
+        return cards.filter(c => {
+          const front = c.character || c.word || c.front || '';
+          const extra = isKanji
+            ? `${c.hanviet} ${c.meaning} ${(c.examples||[]).map(e=>e.word+e.meaning).join(' ')}`
+            : `${c.reading||''} ${c.meaning} ${c.example||''}`;
+          return `${front} ${extra}`.toLowerCase().includes(q);
+        });
+      }, [cards, searchTerm, isKanji]);
+
+      return (
+        <div className="flex flex-col min-h-0 flex-1">
+          <div className="p-3.5 flex-shrink-0" style={{ borderBottom: '1px solid #282828' }}>
+            <div className="relative">
+              <input
+                type="text"
+                placeholder={isKanji ? "Tìm chữ Hán, âm Hán Việt, từ ghép..." : isGrammar ? "Tìm cấu trúc, ý nghĩa, ví dụ..." : "Tìm từ vựng, cách đọc, nghĩa..."}
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="w-full rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium outline-none transition-all focus:border-gold"
+                style={{ background: '#242424', border: '1px solid #333', color: '#e8e8e8' }}
+              />
+              <svg className="absolute left-3.5 top-3 w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div
+            className="grid grid-cols-[1.2fr_2fr_1.5fr] gap-4 px-5 py-2.5 flex-shrink-0 text-xs font-bold uppercase tracking-wider select-none text-gray-500"
+            style={{ borderBottom: '1px solid #333', background: '#1c1c1c' }}
+          >
+            <span>{isKanji ? 'Chữ Hán' : isGrammar ? 'Cấu trúc' : 'Từ'}</span>
+            <span>{isKanji ? 'Âm Hán Việt' : isGrammar ? 'Ví dụ' : 'Cách đọc'}</span>
+            <span>{isGrammar ? 'Ý nghĩa & cách dùng' : 'Nghĩa tiếng Việt'}</span>
+          </div>
+
+          <div className="flex-1 overflow-y-auto">
+            {filtered.length === 0 ? (
+              <div className="p-10 text-center text-gray-500 text-sm">Không tìm thấy kết quả phù hợp.</div>
+            ) : (
+              filtered.map((item, idx) => {
+                const realIdx = cards.indexOf(item);
+                const isCurrent = realIdx === currentIdx;
+                const isLearned = learnedSet.has(realIdx);
+                const frontText = item.character || item.word || item.front || '';
+                const middleCol = isKanji
+                  ? item.hanviet
+                  : isGrammar
+                    ? (item.example ? item.example.split('\n→ ')[0] : '—')
+                    : (item.reading || '—');
+
+                return (
+                  <div
+                    key={idx}
+                    className={`grid grid-cols-[1.2fr_2fr_1.5fr] gap-4 px-5 py-3 border-b border-[#262626] items-center cursor-pointer transition-colors hover:bg-[#222222] ${isCurrent ? 'bg-[rgba(212,175,55,0.08)] border-l-4 border-l-gold' : ''} ${isLearned ? 'opacity-40' : ''}`}
+                    onClick={() => onJump(realIdx)}
+                  >
+                    <div className="font-jp font-bold truncate pr-2 text-goldLight" style={{ fontSize: isKanji ? '1.5rem' : '1.05rem' }}>
+                      {frontText}
+                    </div>
+                    <div className="font-jp text-sm truncate pr-2" style={{ color: isKanji ? '#d4af37' : '#ccc' }} title={middleCol}>
+                      {middleCol}
+                    </div>
+                    <div className="text-sm truncate text-gray-400" title={item.meaning || '—'}>
+                      {item.meaning || '—'}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="flex-shrink-0 px-5 py-2.5 text-xs text-gray-500" style={{ borderTop: '1px solid #282828' }}>
+            Hiển thị {filtered.length} / {cards.length} thẻ · Nhấp để chuyển đến thẻ đó
+          </div>
+        </div>
+      );
+    }
+
+        // ─────────────────────────────────────────────────────────────────────
+    // MULTI-SELECT DAY DROPDOWN COMPONENT (CUSTOM COMPONENT WITH CHECKBOXES)
+    // ─────────────────────────────────────────────────────────────────────
+    function MultiSelectDayDropdown({
+      options = [],
+      selected = [],
+      onChange,
+      dayCounts = {},
+      className = ''
+    }) {
+      const [isOpen, setIsOpen] = useState(false);
+      const dropdownRef = useRef(null);
+
+      // Close when clicking outside
+      useEffect(() => {
+        const handleClickOutside = (e) => {
+          if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+            setIsOpen(false);
+          }
+        };
+        if (isOpen) {
+          document.addEventListener('mousedown', handleClickOutside);
+          document.addEventListener('touchstart', handleClickOutside);
+        }
+        return () => {
+          document.removeEventListener('mousedown', handleClickOutside);
+          document.removeEventListener('touchstart', handleClickOutside);
+        };
+      }, [isOpen]);
+
+      // Close on Escape key
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if (e.key === 'Escape' && isOpen) {
+            setIsOpen(false);
+          }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+      }, [isOpen]);
+
+      const handleToggle = (day) => {
+        if (selected.includes(day)) {
+          onChange(selected.filter(d => d !== day));
+        } else {
+          // Keep chronological order as defined in options
+          const next = options.filter(d => d === day || selected.includes(d));
+          onChange(next);
+        }
+      };
+
+      const handleSelectAll = (e) => {
+        e.stopPropagation();
+        onChange([...options]);
+      };
+
+      const handleDeselectAll = (e) => {
+        e.stopPropagation();
+        onChange([]);
+      };
+
+      // Header button display text
+      let labelText = 'Chọn ngày...';
+      if (selected.length === 1) {
+        labelText = selected[0];
+      } else if (selected.length > 1 && selected.length === options.length && options.length > 1) {
+        labelText = `Tất cả (${options.length} ngày)`;
+      } else if (selected.length > 1) {
+        labelText = `Đã chọn ${selected.length} ngày`;
+      }
+
+      return (
+        <div ref={dropdownRef} className={`relative inline-block text-left ${className}`}>
+          {/* Trigger Dropdown Button */}
+          <button
+            type="button"
+            onClick={() => setIsOpen(open => !open)}
+            className="rounded-lg pl-3 pr-2.5 py-1.5 text-xs font-semibold outline-none cursor-pointer border border-[#383838] bg-[#242424] text-gray-200 hover:border-gold hover:text-white transition-all flex items-center gap-2 select-none"
+            title="Chọn một hoặc nhiều ngày để học và ôn tập"
+          >
+            <span className="flex items-center gap-1.5">
+              <span className="text-gold text-[11px]">📅</span>
+              <span className={selected.length > 0 ? 'text-gray-100 font-bold' : 'text-gray-400'}>
+                {labelText}
+              </span>
+            </span>
+            {selected.length > 1 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#332a10] text-gold border border-[#5a4818]">
+                {selected.length}
+              </span>
+            )}
+            <span className={`text-gray-500 text-[10px] transition-transform duration-200 ${isOpen ? 'rotate-180 text-gold' : ''}`}>
+              ▾
+            </span>
+          </button>
+
+          {/* Popover Dropdown Panel */}
+          {isOpen && (
+            <div
+              className="absolute z-50 left-0 mt-1.5 w-64 sm:w-72 rounded-2xl bg-[#202020] border border-[#383838] shadow-2xl overflow-hidden anim-fadein"
+              style={{ boxShadow: '0 12px 35px rgba(0,0,0,0.65)' }}
+            >
+              {/* Header Action Bar: Select All / Deselect All */}
+              <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#181818] border-b border-[#2e2e2e]">
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                  {selected.length} / {options.length} ngày
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSelectAll}
+                    className="text-[11px] font-bold text-gold hover:text-goldLight hover:underline transition-colors px-1 py-0.5"
+                  >
+                    Chọn tất cả
+                  </button>
+                  <span className="text-gray-600 text-xs">|</span>
+                  <button
+                    type="button"
+                    onClick={handleDeselectAll}
+                    className="text-[11px] font-semibold text-gray-400 hover:text-red-400 transition-colors px-1 py-0.5"
+                  >
+                    Bỏ chọn hết
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Checkbox List */}
+              <div className="max-h-64 overflow-y-auto divide-y divide-[#262626]">
+                {options.map((opt) => {
+                  const isChecked = selected.includes(opt);
+                  const count = dayCounts[opt];
+                  return (
+                    <label
+                      key={opt}
+                      onClick={() => handleToggle(opt)}
+                      className={`flex items-center justify-between px-3.5 py-2 text-xs cursor-pointer select-none transition-colors ${
+                        isChecked ? 'bg-[#292414] text-goldLight' : 'text-gray-300 hover:bg-[#282828] hover:text-gray-100'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => {}} // handled by row onClick
+                          className="accent-[#d4af37] w-3.5 h-3.5 cursor-pointer rounded"
+                        />
+                        <span className={`truncate font-medium ${isChecked ? 'font-bold text-gold' : ''}`}>
+                          {opt}
+                        </span>
+                      </div>
+                      {count !== undefined && (
+                        <span className="text-[10px] text-gray-500 bg-[#161616] px-2 py-0.5 rounded-full border border-[#2c2c2c] ml-2 flex-shrink-0">
+                          {count} thẻ
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+
+              {/* Footer quick action */}
+              <div className="p-2 bg-[#181818] border-t border-[#2e2e2e] flex items-center justify-between">
+                <span className="text-[10px] text-gray-500 px-1">
+                  {selected.length === 0 ? '⚠️ Chọn ít nhất 1 ngày' : `${selected.length} ngày đã chọn`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="px-3 py-1 rounded-lg text-xs font-bold bg-gold text-darkbg hover:bg-goldLight transition-all"
+                >
+                  Xong
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // QUIZ VIEW COMPONENT ("ÔN TẬP")
+    // ─────────────────────────────────────────────────────────────────────
+    function QuizView({
+      course,
+      studyType,
+      selectedDays = [],
+      dayOptions = [],
+      dayCardCounts = {},
+      cards = [],
+      fullData,
+      onCourseChange,
+      onStudyTypeChange,
+      onSelectedDaysChange
+    }) {
+      // Quiz Direction: 'jp_to_vi' (Nhật -> Việt) or 'vi_to_jp' (Việt -> Nhật)
+      const [quizDirection, setQuizDirection] = useState('jp_to_vi');
+      // Kanji filter: 'all' | 'single' | 'compound'
+      const [kanjiFilter, setKanjiFilter] = useState('all');
+
+      // Quiz Progress State
+      const [questions, setQuestions] = useState([]);
+      const [currentQIndex, setCurrentQIndex] = useState(0);
+      const [selectedOption, setSelectedOption] = useState(null); // { index, isCorrect }
+      const [isAnswered, setIsAnswered] = useState(false);
+      const [score, setScore] = useState(0);
+      const [history, setHistory] = useState([]); // [{ question, selected, isCorrect }]
+      const [isCompleted, setIsCompleted] = useState(false);
+      const [seed, setSeed] = useState(0); // trigger to restart quiz
+
+      // Generate quiz items dynamically from all cards merged from selected days
+      const generatedQuestions = useMemo(() => {
+        if (!cards || cards.length === 0) return [];
+
+        const rawItems = [];
+
+        if (studyType === 'kanji') {
+          cards.forEach((k) => {
+            const originTag = k._originDay ? ` · ${k._originDay}` : '';
+            // 1. Single Kanji
+            if (kanjiFilter !== 'compound') {
+              rawItems.push({
+                id: `kanji-${k.character}-${k._originDay || ''}`,
+                rawJap: k.character,
+                vietMeaning: k.meaning || '',
+                hanviet: k.hanviet || '',
+                reading: [...(k.on || []), ...(k.kun || [])].join(', '),
+                japDecoys: k.jap_decoys || [],
+                vietDecoys: k.viet_decoys || [],
+                tag: `Hán tự [${k.hanviet || ''}]${originTag}`
+              });
+            }
+            // 2. Kanji Examples
+            if (kanjiFilter !== 'single' && k.examples?.length) {
+              k.examples.forEach((ex, exIdx) => {
+                if (ex.word && ex.meaning) {
+                  rawItems.push({
+                    id: `kanji-ex-${k.character}-${exIdx}-${k._originDay || ''}`,
+                    rawJap: stripFurigana(ex.word),
+                    vietMeaning: ex.meaning,
+                    hanviet: k.hanviet || '',
+                    reading: ex.reading || '',
+                    japDecoys: ex.jap_decoys || [],
+                    vietDecoys: ex.viet_decoys || [],
+                    tag: `Từ ghép của ${k.character}${originTag}`
+                  });
+                }
+              });
+            }
+          });
+        } else if (studyType === 'vocab') {
+          cards.forEach((v, vIdx) => {
+            const w = stripFurigana(v.word || v.front || '');
+            const originTag = v._originDay ? ` · ${v._originDay}` : '';
+            if (w && v.meaning) {
+              rawItems.push({
+                id: `vocab-${vIdx}-${v._originDay || ''}`,
+                rawJap: w,
+                vietMeaning: v.meaning,
+                reading: v.reading || '',
+                japDecoys: v.jap_decoys || [],
+                vietDecoys: v.viet_decoys || [],
+                tag: `Từ vựng${originTag}`
+              });
+            }
+          });
+        } else if (studyType === 'grammar') {
+          cards.forEach((g, gIdx) => {
+            const w = stripFurigana(g.front || g.structure || '');
+            const originTag = g._originDay ? ` · ${g._originDay}` : '';
+            if (w && g.meaning) {
+              rawItems.push({
+                id: `grammar-${gIdx}-${g._originDay || ''}`,
+                rawJap: w,
+                vietMeaning: g.meaning,
+                reading: '',
+                japDecoys: g.jap_decoys || [],
+                vietDecoys: g.viet_decoys || [],
+                tag: `Ngữ pháp${originTag}`
+              });
+            }
+          });
+        }
+
+        // Build 4 options for each question
+        const assembled = rawItems.map((item) => {
+          let questionPrompt = '';
+          let correctAnswer = '';
+          let decoyList = [];
+
+          if (quizDirection === 'jp_to_vi') {
+            // Nhật -> Việt
+            // Question = Raw Japanese Word (STRICTLY NO FURIGANA)
+            questionPrompt = item.rawJap;
+            correctAnswer = item.vietMeaning;
+            decoyList = (item.vietDecoys || [])
+              .map(d => String(d).trim())
+              .filter(d => d && d.toLowerCase() !== correctAnswer.toLowerCase());
+
+            // Fallback if fewer than 3 decoys
+            if (decoyList.length < 3) {
+              for (const other of rawItems) {
+                if (other.vietMeaning && other.vietMeaning.toLowerCase() !== correctAnswer.toLowerCase() && !decoyList.includes(other.vietMeaning)) {
+                  decoyList.push(other.vietMeaning);
+                  if (decoyList.length >= 3) break;
+                }
+              }
+            }
+          } else {
+            // Việt -> Nhật
+            // Question = Vietnamese meaning
+            questionPrompt = item.vietMeaning;
+            // Answer = Raw Japanese Word (STRICTLY NO FURIGANA)
+            correctAnswer = item.rawJap;
+            // Distractors = 3 visually similar Kanji traps or Kana traps
+            decoyList = (item.japDecoys || [])
+              .map(d => stripFurigana(d))
+              .filter(d => d && d !== correctAnswer);
+
+            // Fallback if fewer than 3 decoys
+            if (decoyList.length < 3) {
+              for (const other of rawItems) {
+                const otherJap = other.rawJap;
+                if (otherJap && otherJap !== correctAnswer && !decoyList.includes(otherJap)) {
+                  decoyList.push(otherJap);
+                  if (decoyList.length >= 3) break;
+                }
+              }
+            }
+          }
+
+          const finalDecoys = decoyList.slice(0, 3);
+          const optionItems = shuffle([
+            { text: correctAnswer, isCorrect: true },
+            ...finalDecoys.map(d => ({ text: d, isCorrect: false }))
+          ]);
+
+          return {
+            ...item,
+            questionPrompt,
+            correctAnswer,
+            options: optionItems
+          };
+        });
+
+        // Combined and completely shuffled questions across all selected days
+        return shuffle(assembled);
+      }, [cards, studyType, quizDirection, kanjiFilter, seed]);
+
+      // Reset state when questions change
+      useEffect(() => {
+        setQuestions(generatedQuestions);
+        setCurrentQIndex(0);
+        setSelectedOption(null);
+        setIsAnswered(false);
+        setScore(0);
+        setHistory([]);
+        setIsCompleted(false);
+      }, [generatedQuestions]);
+
+      const currentQ = questions[currentQIndex];
+
+      // Handle Option Click
+      const handleSelectOption = (opt, optIndex) => {
+        if (isAnswered || !currentQ) return;
+        setIsAnswered(true);
+        setSelectedOption({ index: optIndex, isCorrect: opt.isCorrect });
+
+        if (opt.isCorrect) {
+          setScore(s => s + 1);
+          playChime('correct');
+        } else {
+          playChime('wrong');
+        }
+
+        setHistory(prev => [
+          ...prev,
+          {
+            question: currentQ,
+            selected: opt.text,
+            isCorrect: opt.isCorrect
+          }
+        ]);
+      };
+
+      // Handle Next Question
+      const handleNextQuestion = () => {
+        if (currentQIndex < questions.length - 1) {
+          setCurrentQIndex(i => i + 1);
+          setSelectedOption(null);
+          setIsAnswered(false);
+        } else {
+          setIsCompleted(true);
+        }
+      };
+
+      // Restart Quiz
+      const handleRestartQuiz = () => {
+        setSeed(s => s + 1);
+      };
+
+      // Retry only incorrect questions
+      const handleRetryWrongQuestions = () => {
+        const wrongQs = history.filter(h => !h.isCorrect).map(h => h.question);
+        if (wrongQs.length === 0) return;
+        const reassembled = wrongQs.map(q => {
+          const reOptions = shuffle([...q.options]);
+          return { ...q, options: reOptions };
+        });
+        setQuestions(shuffle(reassembled));
+        setCurrentQIndex(0);
+        setSelectedOption(null);
+        setIsAnswered(false);
+        setScore(0);
+        setHistory([]);
+        setIsCompleted(false);
+      };
+
+      // Keyboard shortcuts for Quiz
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if (isCompleted || !currentQ) return;
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+          // Keys 1, 2, 3, 4 or A, B, C, D to answer
+          if (!isAnswered) {
+            let pickIndex = -1;
+            if (['1', 'a', 'A'].includes(e.key)) pickIndex = 0;
+            else if (['2', 'b', 'B'].includes(e.key)) pickIndex = 1;
+            else if (['3', 'c', 'C'].includes(e.key)) pickIndex = 2;
+            else if (['4', 'd', 'D'].includes(e.key)) pickIndex = 3;
+
+            if (pickIndex >= 0 && currentQ.options[pickIndex]) {
+              e.preventDefault();
+              handleSelectOption(currentQ.options[pickIndex], pickIndex);
+              return;
+            }
+          }
+
+          // Space or Enter to go to next question after answering
+          if (isAnswered && (e.key === ' ' || e.key === 'Enter')) {
+            e.preventDefault();
+            handleNextQuestion();
+          }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+      }, [isAnswered, isCompleted, currentQ, currentQIndex, questions.length]);
+
+      const percent = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+      const daysSummaryText = selectedDays.length === 1
+        ? selectedDays[0]
+        : selectedDays.length === dayOptions.length && dayOptions.length > 1
+        ? `Tất cả ${dayOptions.length} ngày`
+        : `Đã chọn ${selectedDays.length} ngày`;
+
+      return (
+        <div className="flex-1 flex flex-col min-h-0 bg-darkbg overflow-y-auto">
+          {/* ─── QUIZ CONTROLS & SETTINGS PANEL ─── */}
+          <div className="flex-shrink-0 px-5 py-3 border-b border-[#262626] bg-[#161616]">
+            <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              {/* Settings selectors */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Source Selection */}
+                <div className="relative">
+                  <select
+                    value={course}
+                    onChange={e => onCourseChange(e.target.value)}
+                    className="rounded-lg pl-3 pr-8 py-1.5 text-xs font-bold outline-none cursor-pointer border border-[#333] bg-[#242424] text-gold"
+                  >
+                    <option value="dungmori">Dũng Mori N3</option>
+                    <option value="chukyu">Trung Cấp (中級)</option>
+                  </select>
+                  <span className="pointer-events-none absolute right-2.5 top-2 text-gray-500 text-xs">▾</span>
+                </div>
+
+                {/* Category Selection */}
+                <div className="relative">
+                  <select
+                    value={studyType}
+                    onChange={e => onStudyTypeChange(e.target.value)}
+                    className="rounded-lg pl-3 pr-8 py-1.5 text-xs font-bold outline-none cursor-pointer border border-[#333] bg-[#242424] text-goldLight"
+                  >
+                    {course === 'chukyu' ? (
+                      <option value="vocab">語 Từ Vựng (Chukyu)</option>
+                    ) : (
+                      <>
+                        <option value="kanji">字 Hán Tự</option>
+                        <option value="vocab">語 Từ Vựng</option>
+                        <option value="grammar">文 Ngữ Pháp</option>
+                      </>
+                    )}
+                  </select>
+                  <span className="pointer-events-none absolute right-2.5 top-2 text-gray-500 text-xs">▾</span>
+                </div>
+
+                {/* Multi-Select Day Dropdown */}
+                <MultiSelectDayDropdown
+                  options={dayOptions}
+                  selected={selectedDays}
+                  onChange={onSelectedDaysChange}
+                  dayCounts={dayCardCounts}
+                />
+
+                {/* Kanji Filter if Kanji is selected */}
+                {studyType === 'kanji' && (
+                  <div className="relative hidden sm:block">
+                    <select
+                      value={kanjiFilter}
+                      onChange={e => setKanjiFilter(e.target.value)}
+                      className="rounded-lg pl-3 pr-8 py-1.5 text-xs font-semibold outline-none cursor-pointer border border-[#333] bg-[#242424] text-gray-300"
+                    >
+                      <option value="all">Tất cả (Chữ Hán & Từ ghép)</option>
+                      <option value="single">Chỉ Chữ Hán đơn</option>
+                      <option value="compound">Chỉ Từ ghép</option>
+                    </select>
+                    <span className="pointer-events-none absolute right-2.5 top-2 text-gray-500 text-xs">▾</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Mode Toggle: Nhật -> Việt vs Việt -> Nhật */}
+              <div className="flex items-center gap-2">
+                <div className="flex items-center p-1 rounded-xl bg-[#242424] border border-[#333]">
+                  <button
+                    onClick={() => setQuizDirection('jp_to_vi')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${quizDirection === 'jp_to_vi' ? 'bg-gold text-darkbg shadow' : 'text-gray-400 hover:text-white'}`}
+                    title="Đọc chữ Nhật, chọn nghĩa tiếng Việt"
+                  >
+                    Nhật → Việt
+                  </button>
+                  <button
+                    onClick={() => setQuizDirection('vi_to_jp')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${quizDirection === 'vi_to_jp' ? 'bg-gold text-darkbg shadow' : 'text-gray-400 hover:text-white'}`}
+                    title="Đọc nghĩa tiếng Việt, chọn chữ Nhật (Cảnh báo bẫy Hán tự & Katakana tương tự!)"
+                  >
+                    Việt → Nhật 🔥
+                  </button>
+                </div>
+
+                {/* Restart Button */}
+                <button
+                  onClick={handleRestartQuiz}
+                  className="p-1.5 px-3 rounded-lg text-xs font-bold bg-[#282828] border border-[#333] text-gray-300 hover:text-gold hover:border-gold transition-all"
+                  title="Làm mới bài thi & trộn lại câu hỏi"
+                >
+                  🔄 Trộn đề
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ─── QUIZ MAIN AREA ─── */}
+          <div className="flex-1 flex flex-col justify-center items-center p-4 max-w-3xl mx-auto w-full">
+            {questions.length === 0 ? (
+              <div className="text-center p-8 rounded-2xl bg-cardbg border border-[#333] max-w-md anim-fadein">
+                <div className="text-4xl mb-3">📭</div>
+                <div className="text-base font-bold text-gray-200 mb-1">
+                  {selectedDays.length === 0 ? 'Chưa chọn ngày nào' : 'Không có câu hỏi cho các ngày đã chọn'}
+                </div>
+                <div className="text-xs text-gray-400 mb-4">
+                  {selectedDays.length === 0
+                    ? 'Vui lòng chọn ít nhất một ngày từ bộ chọn ngày ở trên để bắt đầu bài ôn tập.'
+                    : 'Hãy chọn ngày khác hoặc đổi nguồn dữ liệu.'}
+                </div>
+                {selectedDays.length === 0 && dayOptions.length > 0 && (
+                  <button
+                    onClick={() => onSelectedDaysChange([dayOptions[0]])}
+                    className="px-5 py-2 rounded-xl text-xs font-bold bg-gold text-darkbg shadow-md hover:bg-goldLight transition-all"
+                  >
+                    Chọn {dayOptions[0]}
+                  </button>
+                )}
+              </div>
+            ) : isCompleted ? (
+              /* ─── FINAL RESULT SCREEN ─── */
+              <div className="w-full anim-fadein flex flex-col gap-6 py-4">
+                {/* Result Card */}
+                <div
+                  className="rounded-3xl p-6 sm:p-8 text-center border relative overflow-hidden"
+                  style={{
+                    background: 'linear-gradient(180deg, #282828 0%, #1e1e1e 100%)',
+                    borderColor: percent >= 80 ? '#d4af37' : '#333',
+                    boxShadow: percent >= 80 ? '0 10px 40px rgba(212,175,55,0.15)' : 'none'
+                  }}
+                >
+                  <div className="text-6xl mb-3">
+                    {percent === 100 ? '👑' : percent >= 80 ? '🏆' : percent >= 60 ? '🥈' : '💪'}
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black text-gray-100 mb-1">
+                    {percent === 100
+                      ? 'Hoàn Hảo Tuyệt Đối!'
+                      : percent >= 80
+                      ? 'Xuất Sắc! Ghi Nhớ Vững Vàng'
+                      : percent >= 60
+                      ? 'Khá Tốt! Tiếp Tục Phát Huy'
+                      : 'Cần Ôn Tập Thêm!'}
+                  </h2>
+                  <div className="text-xs sm:text-sm text-gray-400 mb-6">
+                    {course === 'dungmori' ? 'Dũng Mori N3' : 'Trung Cấp'} · {studyType === 'kanji' ? 'Hán Tự' : studyType === 'grammar' ? 'Ngữ Pháp' : 'Từ Vựng'} · {daysSummaryText}
+                  </div>
+
+                  {/* Score Pill */}
+                  <div className="inline-flex items-baseline gap-2 px-6 py-3 rounded-2xl bg-[#181818] border border-[#333] mb-6">
+                    <span className="text-4xl sm:text-5xl font-black text-goldLight">{score}</span>
+                    <span className="text-xl text-gray-500 font-bold">/ {questions.length}</span>
+                    <span className="text-sm font-bold text-gold ml-2">({percent}%)</span>
+                  </div>
+
+                  {/* Stats Row */}
+                  <div className="grid grid-cols-3 gap-3 max-w-sm mx-auto mb-6 text-center">
+                    <div className="p-3 rounded-xl bg-[#222] border border-[#333]">
+                      <div className="text-xs text-gray-400 mb-0.5">Tổng số câu</div>
+                      <div className="text-lg font-bold text-gray-200">{questions.length}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#16291a] border border-[#2a4d2e]">
+                      <div className="text-xs text-green-400 mb-0.5">Đúng</div>
+                      <div className="text-lg font-bold text-[#4caf7d]">{score}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#2d1717] border border-[#4d2a2a]">
+                      <div className="text-xs text-red-400 mb-0.5">Sai</div>
+                      <div className="text-lg font-bold text-red-400">{questions.length - score}</div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      onClick={handleRestartQuiz}
+                      className="px-6 py-3 rounded-xl font-bold text-sm bg-gold text-darkbg shadow-lg hover:bg-goldLight transition-all"
+                    >
+                      🔄 Chơi lại bài này
+                    </button>
+                    {score < questions.length && (
+                      <button
+                        onClick={handleRetryWrongQuestions}
+                        className="px-6 py-3 rounded-xl font-bold text-sm bg-[#3a1a1a] border border-[#e05b5b] text-[#f87171] hover:bg-[#4a2020] transition-all"
+                      >
+                        ❌ Ôn lại {questions.length - score} câu sai
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Review Mistakes / Answers Accordion */}
+                <div className="rounded-2xl p-5 bg-[#202020] border border-[#333]">
+                  <h3 className="text-sm font-bold text-gray-300 uppercase tracking-wider mb-4 flex items-center justify-between">
+                    <span>Chi tiết bài thi ({history.length} câu)</span>
+                    <span className="text-xs text-gray-500 font-normal">Xanh: Đúng · Đỏ: Câu bạn đã chọn sai</span>
+                  </h3>
+                  <div className="flex flex-col gap-3">
+                    {history.map((h, i) => (
+                      <div
+                        key={i}
+                        className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${h.isCorrect ? 'bg-[#182319] border-[#294a2b]' : 'bg-[#291717] border-[#522929]'}`}
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${h.isCorrect ? 'bg-[#22c55e] text-black' : 'bg-[#ef4444] text-white'}`}>
+                              {h.isCorrect ? '✓' : '✗'}
+                            </span>
+                            <span className="font-jp font-bold text-goldLight text-lg">
+                              {h.question.rawJap}
+                            </span>
+                            {h.question.reading && (
+                              <span className="text-xs text-gray-400 font-jp">
+                                【{h.question.reading}】
+                              </span>
+                            )}
+                            {h.question.hanviet && (
+                              <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
+                                {h.question.hanviet}
+                              </span>
+                            )}
+                            {h.question.tag && (
+                              <span className="text-[10px] text-gray-500 bg-[#161616] px-2 py-0.5 rounded-full border border-[#2c2c2c]">
+                                {h.question.tag}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-gray-300">
+                            Nghĩa: <strong className="text-gray-100">{h.question.vietMeaning}</strong>
+                          </div>
+                          {!h.isCorrect && (
+                            <div className="text-xs text-red-400 mt-1">
+                              Bạn đã chọn: <em>{h.selected}</em>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => speakJP(h.question.rawJap)}
+                          className="self-start sm:self-center p-2 rounded-lg bg-[#282828] text-gray-400 hover:text-gold transition-colors text-xs flex items-center gap-1"
+                          title="Nghe phát âm"
+                        >
+                          🔊 Nghe
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* ─── ACTIVE QUIZ INTERFACE ─── */
+              <div className="w-full flex flex-col gap-4">
+                {/* Progress bar & Header Stats */}
+                <div className="w-full flex items-center justify-between text-xs text-gray-400">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
+                      {currentQ.tag || 'Câu hỏi'}
+                    </span>
+                    <span className="font-bold text-gray-300">
+                      Câu {currentQIndex + 1} / {questions.length}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-gold text-sm">
+                      Điểm: {score}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Progress bar line */}
+                <div className="w-full rounded-full overflow-hidden h-1.5 bg-[#262626]">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${((currentQIndex + 1) / questions.length) * 100}%`,
+                      background: 'linear-gradient(90deg, #a8862a, #d4af37, #f0d060)'
+                    }}
+                  />
+                </div>
+
+                {/* Question Block (Top Card) */}
+                <div
+                  className="rounded-2xl p-6 sm:p-8 text-center border relative"
+                  style={{
+                    background: '#242424',
+                    border: '1px solid #383838',
+                    boxShadow: '0 12px 35px rgba(0,0,0,0.45)'
+                  }}
+                >
+                  <div className="text-xs font-semibold tracking-wider uppercase text-gray-400 mb-2">
+                    {quizDirection === 'jp_to_vi'
+                      ? 'Chọn nghĩa tiếng Việt đúng nhất:'
+                      : '⚠️ Bẫy Hán tự & Katakana tương tự! Chọn chữ Nhật đúng:'}
+                  </div>
+
+                  {/* Question Prompt */}
+                  <div className="my-2">
+                    {quizDirection === 'jp_to_vi' ? (
+                      /* STRICTLY RAW JAPANESE - NO FURIGANA */
+                      <div
+                        className="font-jp font-bold select-none text-goldLight tracking-wide"
+                        style={{
+                          fontSize: currentQ.questionPrompt.length > 8 ? '2.4rem' : '3.6rem',
+                          lineHeight: 1.2,
+                          textShadow: '0 0 40px rgba(212,175,55,0.25)'
+                        }}
+                      >
+                        {currentQ.questionPrompt}
+                      </div>
+                    ) : (
+                      /* VIETNAMESE MEANING */
+                      <div className="text-gray-100 font-bold text-2xl sm:text-3xl leading-snug py-2">
+                        {currentQ.questionPrompt}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Context / Audio Button */}
+                  <div className="flex items-center justify-center gap-2 mt-2">
+                    {quizDirection === 'jp_to_vi' && (
+                      <button
+                        onClick={() => speakJP(currentQ.questionPrompt)}
+                        className="p-1.5 px-3 rounded-lg text-xs font-semibold bg-[#2a2a2a] text-gray-400 hover:text-gold transition-colors flex items-center gap-1.5"
+                        title="Nghe phát âm"
+                      >
+                        🔊 <span>Nghe từ</span>
+                      </button>
+                    )}
+                    {currentQ.hanviet && (
+                      <span className="text-xs text-gray-500 font-medium">
+                        Âm Hán: <strong className="text-gold">{currentQ.hanviet}</strong>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2x2 Grid of 4 Answer Buttons */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-1">
+                  {currentQ.options.map((opt, optIdx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    const isSelected = selectedOption?.index === optIdx;
+                    const showCorrect = isAnswered && opt.isCorrect;
+                    const showWrong = isAnswered && isSelected && !opt.isCorrect;
+
+                    let btnStyle = 'bg-[#242424] border-[#383838] text-gray-200 hover:border-gold hover:bg-[#2a2a2a]';
+                    let letterBadgeStyle = 'bg-[#303030] text-gray-300';
+
+                    if (showCorrect) {
+                      btnStyle = 'bg-[#153422] border-[#22c55e] text-[#4ade80] shadow-lg shadow-green-950/40 anim-correct';
+                      letterBadgeStyle = 'bg-[#22c55e] text-black font-black';
+                    } else if (showWrong) {
+                      btnStyle = 'bg-[#3b1212] border-[#ef4444] text-[#f87171] shadow-lg shadow-red-950/40 anim-wrong';
+                      letterBadgeStyle = 'bg-[#ef4444] text-white font-black';
+                    } else if (isAnswered) {
+                      btnStyle = 'bg-[#202020] border-[#2c2c2c] text-gray-500 opacity-60';
+                    }
+
+                    return (
+                      <button
+                        key={optIdx}
+                        disabled={isAnswered}
+                        onClick={() => handleSelectOption(opt, optIdx)}
+                        className={`min-h-[72px] p-4 rounded-2xl border text-left flex items-center gap-3.5 transition-all cursor-pointer disabled:cursor-default select-none ${btnStyle}`}
+                      >
+                        {/* Letter A/B/C/D */}
+                        <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors ${letterBadgeStyle}`}>
+                          {showCorrect ? '✓' : showWrong ? '✗' : letters[optIdx]}
+                        </span>
+
+                        {/* Option Text (Strictly RAW text, NO furigana) */}
+                        <span
+                          className={`font-medium flex-1 break-words ${quizDirection === 'vi_to_jp' ? 'font-jp text-xl sm:text-2xl font-bold' : 'text-sm sm:text-base'}`}
+                        >
+                          {opt.text}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Feedback Card & Next Question Button */}
+                {isAnswered && (
+                  <div className="anim-fadein flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-[#1f1f1f] border border-[#333] mt-2">
+                    {/* Educational feedback text */}
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black flex-shrink-0 ${selectedOption?.isCorrect ? 'bg-[#1a3d24] text-[#4caf7d] border border-[#2a6a38]' : 'bg-[#3d1a1a] text-[#f87171] border border-[#6a2a2a]'}`}>
+                        {selectedOption?.isCorrect ? '✓' : '✗'}
+                      </div>
+                      <div className="flex-1">
+                        <div className={`text-sm font-bold ${selectedOption?.isCorrect ? 'text-[#4caf7d]' : 'text-[#f87171]'}`}>
+                          {selectedOption?.isCorrect ? 'Chính xác!' : 'Chưa chính xác!'}
+                        </div>
+                        <div className="text-xs text-gray-300 mt-0.5 flex flex-wrap items-center gap-2">
+                          <span className="font-jp font-bold text-goldLight">{currentQ.rawJap}</span>
+                          {currentQ.reading && <span className="font-jp text-gray-400">【{currentQ.reading}】</span>}
+                          <span>→ {currentQ.vietMeaning}</span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => speakJP(currentQ.rawJap)}
+                        className="p-2 rounded-xl bg-[#2a2a2a] text-gray-400 hover:text-gold transition-colors text-xs flex-shrink-0"
+                        title="Nghe phát âm"
+                      >
+                        🔊
+                      </button>
+                    </div>
+
+                    {/* Next Question Button */}
+                    <button
+                      onClick={handleNextQuestion}
+                      className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm bg-gold text-darkbg shadow-lg hover:bg-goldLight hover:shadow-gold/20 transition-all flex items-center justify-center gap-2 flex-shrink-0"
+                    >
+                      <span>{currentQIndex < questions.length - 1 ? 'Câu tiếp theo' : 'Xem kết quả'}</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Hotkeys helper text */}
+                <div className="text-center text-[11px] text-gray-500 select-none mt-1">
+                  {!isAnswered ? (
+                    <span>Phím tắt: Bấm <kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">1 - 4</kbd> hoặc <kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">A - D</kbd> để trả lời nhanh</span>
+                  ) : (
+                    <span>Bấm <kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">Space</kbd> hoặc <kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">Enter</kbd> để sang câu tiếp theo</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // MAIN APP COMPONENT
+    // ─────────────────────────────────────────────────────────────────────
+    function App() {
+      // Data State
+      const [fullData, setFullData] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      // Course & Study Type Selectors
+      const [course, setCourse] = useState('dungmori');      // 'dungmori' | 'chukyu'
+      const [studyType, setStudyType] = useState('kanji');   // 'kanji' | 'vocab' | 'grammar'
+      // Multi-Select Days State (Array of selected days)
+      const [selectedDays, setSelectedDays] = useState(['Ngày 1']);
+
+      // Top Navigation Tabs: 'card' (Thẻ) | 'list' (Danh sách) | 'quiz' (Ôn tập)
+      const [mainMode, setMainMode] = useState('card');
+
+      // Flashcard specific settings
+      const [isReverse, setIsReverse] = useState(false);     // Nhật → Việt vs Việt → Nhật
+      const [isShuffled, setIsShuffled] = useState(false);
+      const [onlyUnlearned, setOnlyUnlearned] = useState(false);
+      const [cardIdx, setCardIdx] = useState(0);
+      const [isFlipped, setIsFlipped] = useState(false);
+      const [learnedSet, setLearnedSet] = useState(new Set());
+      const [searchTerm, setSearchTerm] = useState('');
+
+      // Load data on mount
+      useEffect(() => {
+        fetch('data.json')
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(d => { setFullData(d); setLoading(false); })
+          .catch(() => {
+            if (window.FLASHCARD_DATA) {
+              setFullData(window.FLASHCARD_DATA);
+              setLoading(false);
+            } else {
+              setError('Không tải được data.json. Đảm bảo file data.json hoặc data.js cùng thư mục.');
+              setLoading(false);
+            }
+          });
+      }, []);
+
+      // Adjust studyType when switching Course
+      const handleCourseChange = (newCourse) => {
+        setCourse(newCourse);
+        if (newCourse === 'chukyu') {
+          setStudyType('vocab');
+        } else if (newCourse === 'dungmori' && studyType !== 'kanji' && studyType !== 'vocab' && studyType !== 'grammar') {
+          setStudyType('kanji');
+        }
+        setSelectedDays(['Ngày 1']);
+        setCardIdx(0);
+        setIsFlipped(false);
+        setLearnedSet(new Set());
+      };
+
+      // Available Study Types
+      const availableTypes = useMemo(() => {
+        if (course === 'chukyu') {
+          return [{ id: 'vocab', label: 'Từ Vựng (Chukyu)', icon: '語' }];
+        }
+        return [
+          { id: 'kanji', label: 'Hán Tự', icon: '字' },
+          { id: 'vocab', label: 'Từ Vựng', icon: '語' },
+          { id: 'grammar', label: 'Ngữ Pháp', icon: '文' },
+        ];
+      }, [course]);
+
+      // Compute available days for current course and category
+      const dayOptions = useMemo(() => {
+        if (!fullData || !fullData[course]) return [];
+        const deck = fullData[course][studyType] || {};
+        return Object.keys(deck).sort((a, b) => {
+          const na = parseInt(a.replace(/\D/g, '')) || 0;
+          const nb = parseInt(b.replace(/\D/g, '')) || 0;
+          return na - nb;
+        });
+      }, [fullData, course, studyType]);
+
+      // Compute card count for each day
+      const dayCardCounts = useMemo(() => {
+        if (!fullData || !fullData[course] || !fullData[course][studyType]) return {};
+        const deck = fullData[course][studyType];
+        const counts = {};
+        dayOptions.forEach(d => {
+          counts[d] = (deck[d] || []).length;
+        });
+        return counts;
+      }, [fullData, course, studyType, dayOptions]);
+
+      // Ensure valid days selected when dayOptions change
+      useEffect(() => {
+        if (!dayOptions.length) return;
+        setSelectedDays(prev => {
+          const valid = prev.filter(d => dayOptions.includes(d));
+          if (valid.length > 0) return valid;
+          return [dayOptions[0]];
+        });
+      }, [dayOptions]);
+
+      // Multi-Day Merging Logic: Dynamically merge (flatMap) selected days into a single active deck
+      const baseCards = useMemo(() => {
+        if (!fullData || !fullData[course] || !fullData[course][studyType]) return [];
+        const deck = fullData[course][studyType];
+        const sortedSelected = dayOptions.filter(d => selectedDays.includes(d));
+        return sortedSelected.flatMap(d => {
+          const dayItems = deck[d] || [];
+          return dayItems.map(item => ({ ...item, _originDay: d }));
+        });
+      }, [fullData, course, studyType, selectedDays, dayOptions]);
+
+      // Shuffled card order for Flashcard
+      const [shuffledIndices, setShuffledIndices] = useState([]);
+      useEffect(() => {
+        const idxs = baseCards.map((_, i) => i);
+        setShuffledIndices(isShuffled ? shuffle(idxs) : idxs);
+        setCardIdx(0);
+        setIsFlipped(false);
+        setLearnedSet(new Set());
+      }, [baseCards, isShuffled]);
+
+      const cards = useMemo(() => {
+        return shuffledIndices.map(i => baseCards[i]).filter(Boolean);
+      }, [shuffledIndices, baseCards]);
+
+      const activeCards = useMemo(() => {
+        if (!onlyUnlearned) return cards;
+        return cards.filter((_, i) => !learnedSet.has(i));
+      }, [cards, learnedSet, onlyUnlearned]);
+
+      const clampedIdx = Math.min(cardIdx, Math.max(0, activeCards.length - 1));
+      const currentCard = activeCards[clampedIdx];
+
+      // Handle Day selection change
+      const handleDaysChange = (newDays) => {
+        setSelectedDays(newDays);
+        setCardIdx(0);
+        setIsFlipped(false);
+        setLearnedSet(new Set());
+      };
+
+      // Flashcard Navigation
+      const goTo = useCallback((idx) => {
+        setCardIdx(Math.max(0, Math.min(activeCards.length - 1, idx)));
+        setIsFlipped(false);
+      }, [activeCards.length]);
+
+      const nextCard = useCallback(() => goTo(clampedIdx + 1), [clampedIdx, goTo]);
+      const prevCard = useCallback(() => goTo(clampedIdx - 1), [clampedIdx, goTo]);
+      const flipCard = useCallback(() => setIsFlipped(f => !f), []);
+
+      const markLearned = useCallback(() => {
+        setLearnedSet(prev => {
+          const next = new Set(prev);
+          next.add(clampedIdx);
+          return next;
+        });
+        if (clampedIdx < activeCards.length - 1) {
+          setCardIdx(clampedIdx + 1);
+          setIsFlipped(false);
+        }
+      }, [clampedIdx, activeCards.length]);
+
+      const unmarkLearned = useCallback(() => {
+        setLearnedSet(prev => {
+          const next = new Set(prev);
+          next.delete(clampedIdx);
+          return next;
+        });
+      }, [clampedIdx]);
+
+      const isCurrentLearned = learnedSet.has(clampedIdx);
+
+      // Keyboard Shortcuts for Flashcard mode
+      useEffect(() => {
+        if (mainMode !== 'card') return;
+        const handler = (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          if (e.key === ' ' || e.code === 'Space') {
+            e.preventDefault();
+            flipCard();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            nextCard();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prevCard();
+          } else if (e.key === 'r' || e.key === 'R') {
+            if (currentCard) {
+              const speakText = currentCard.character || currentCard.word || currentCard.front || currentCard.reading || '';
+              speakJP(speakText);
+            }
+          } else if (e.key === 'm' || e.key === 'M') {
+            if (!isCurrentLearned) markLearned(); else unmarkLearned();
+          }
+        };
+        window.addEventListener('keydown', handler);
+        return () => window.removeEventListener('keydown', handler);
+      }, [mainMode, flipCard, nextCard, prevCard, currentCard, isCurrentLearned, markLearned, unmarkLearned]);
+
+      // Loading / Error
+      if (loading) return (
+        <div className="flex-1 flex items-center justify-center flex-col gap-4 bg-darkbg">
+          <div className="w-14 h-14 rounded-full border-4 border-t-transparent animate-spin border-bordercol border-t-gold"></div>
+          <div className="text-gray-400 text-sm">Đang tải dữ liệu tiếng Nhật N3 & distractors...</div>
+        </div>
+      );
+
+      if (error) return (
+        <div className="flex-1 flex items-center justify-center p-6 bg-darkbg">
+          <div className="text-center p-8 rounded-2xl max-w-md bg-cardbg border border-red-500">
+            <div className="text-red-500 text-3xl mb-3">⚠</div>
+            <div className="text-gray-200 font-semibold mb-2">Lỗi tải dữ liệu</div>
+            <div className="text-gray-400 text-xs">{error}</div>
+          </div>
+        </div>
+      );
+
+      const progress = activeCards.length > 0 ? ((clampedIdx + 1) / activeCards.length) * 100 : 0;
+      const currentTypeName = availableTypes.find(t => t.id === studyType)?.label || '';
+      const flashcardGroupLabel = selectedDays.length === 1
+        ? selectedDays[0]
+        : selectedDays.length === 0
+        ? 'Chưa chọn ngày'
+        : (currentCard?._originDay || `Đã chọn ${selectedDays.length} ngày`);
+
+      return (
+        <div className="flex flex-col min-h-screen bg-darkbg text-gray-200">
+
+          {/* ─── 1. TOP NAVIGATION BAR (Source & 3 MAIN MODES) ─── */}
+          <header className="flex-shrink-0 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#282828] bg-[#1e1e1e]">
+            {/* Logo & Course switch */}
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="font-jp font-black text-gold text-lg sm:text-xl tracking-wider hidden sm:block">
+                日語<span className="text-white">N3</span>
+              </div>
+
+              {/* Course Selector */}
+              <div className="flex items-center p-1 rounded-xl bg-[#282828] border border-[#333]">
+                <button
+                  onClick={() => handleCourseChange('dungmori')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${course === 'dungmori' ? 'bg-gold text-darkbg shadow' : 'text-gray-400 hover:text-white'}`}
+                >
+                  Dũng Mori N3
+                </button>
+                <button
+                  onClick={() => handleCourseChange('chukyu')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${course === 'chukyu' ? 'bg-gold text-darkbg shadow' : 'text-gray-400 hover:text-white'}`}
+                >
+                  Trung Cấp (中級)
+                </button>
+              </div>
+
+              {/* Breadcrumb info */}
+              <div className="hidden lg:flex items-center gap-2 text-xs text-gray-400">
+                <span>/</span>
+                <span className="font-semibold text-gray-300">{currentTypeName}</span>
+                <span>/</span>
+                <span className="font-bold text-gold">
+                  {selectedDays.length === 1 ? selectedDays[0] : `Đã chọn ${selectedDays.length} ngày (${activeCards.length} thẻ)`}
+                </span>
+              </div>
+            </div>
+
+            {/* TOP NAVIGATION: 3 MAIN MODES ("Thẻ", "Danh sách", "Ôn tập") */}
+            <div className="flex items-center gap-1 bg-[#282828] p-1 rounded-xl border border-[#333]">
+              <button
+                id="tab-flashcard"
+                onClick={() => setMainMode('card')}
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${mainMode === 'card' ? 'bg-gold text-darkbg shadow-md' : 'text-gray-300 hover:text-white hover:bg-[#333]'}`}
+              >
+                <span>🃏</span> <span>Thẻ</span>
+              </button>
+              <button
+                id="tab-list"
+                onClick={() => setMainMode('list')}
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${mainMode === 'list' ? 'bg-gold text-darkbg shadow-md' : 'text-gray-300 hover:text-white hover:bg-[#333]'}`}
+              >
+                <span>📋</span> <span>Danh sách</span>
+              </button>
+              <button
+                id="tab-quiz"
+                onClick={() => setMainMode('quiz')}
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${mainMode === 'quiz' ? 'bg-gold text-darkbg shadow-md' : 'text-gray-300 hover:text-white hover:bg-[#333]'}`}
+              >
+                <span>🎯</span> <span>Ôn tập</span>
+              </button>
+            </div>
+          </header>
+
+          {/* ─── 2. SUB-HEADER BAR FOR FLASHCARD & LIST MODES ─── */}
+          {mainMode !== 'quiz' && (
+            <div className="flex-shrink-0 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-2.5 border-b border-[#262626] bg-[#161616]">
+              {/* Category Selector */}
+              <div className="relative">
+                <select
+                  value={studyType}
+                  onChange={e => { setStudyType(e.target.value); setCardIdx(0); setIsFlipped(false); setLearnedSet(new Set()); }}
+                  className="rounded-lg pl-3 pr-8 py-1.5 text-xs font-bold outline-none cursor-pointer border border-[#333] bg-[#242424] text-gold"
+                >
+                  {availableTypes.map(t => (
+                    <option key={t.id} value={t.id}>{t.icon} {t.label}</option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-2.5 top-2 text-gray-500 text-xs">▾</span>
+              </div>
+
+              {/* Multi-Select Day Dropdown */}
+              <MultiSelectDayDropdown
+                options={dayOptions}
+                selected={selectedDays}
+                onChange={handleDaysChange}
+                dayCounts={dayCardCounts}
+              />
+
+              <div className="flex-1" />
+
+              {/* Reverse Toggle */}
+              <button
+                onClick={() => { setIsReverse(r => !r); setIsFlipped(false); }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${isReverse ? 'bg-[#2e1a3e] border-[#7c4d9f] text-[#c084e0]' : 'bg-[#242424] border-[#333] text-gray-400 hover:text-white'}`}
+              >
+                {isReverse ? '🔄 Việt → Nhật' : '🔄 Nhật → Việt'}
+              </button>
+
+              {/* Only unlearned checkbox */}
+              <label className={`flex items-center gap-1.5 cursor-pointer text-xs font-semibold select-none ${onlyUnlearned ? 'text-gold' : 'text-gray-400 hover:text-white'}`}>
+                <input
+                  type="checkbox"
+                  checked={onlyUnlearned}
+                  onChange={e => { setOnlyUnlearned(e.target.checked); setCardIdx(0); setIsFlipped(false); }}
+                  className="accent-yellow-500 cursor-pointer"
+                />
+                Chỉ thẻ chưa thuộc
+              </label>
+
+              {/* Shuffle Button */}
+              <button
+                onClick={() => setIsShuffled(s => !s)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${isShuffled ? 'bg-[#1a2e1a] border-[#4caf7d] text-[#4caf7d]' : 'bg-[#242424] border-[#333] text-gray-400 hover:text-white'}`}
+              >
+                🔀 Trộn thẻ
+              </button>
+            </div>
+          )}
+
+          {/* ─── 3. MAIN WORKSPACE CONTENT ─── */}
+          <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            {mainMode === 'quiz' ? (
+              /* QUIZ MODE */
+              <QuizView
+                course={course}
+                studyType={studyType}
+                selectedDays={selectedDays}
+                dayOptions={dayOptions}
+                dayCardCounts={dayCardCounts}
+                cards={baseCards}
+                fullData={fullData}
+                onCourseChange={handleCourseChange}
+                onStudyTypeChange={setStudyType}
+                onSelectedDaysChange={handleDaysChange}
+              />
+            ) : mainMode === 'list' ? (
+              /* LIST VIEW */
+              <ListView
+                cards={activeCards}
+                studyType={studyType}
+                currentIdx={clampedIdx}
+                learnedSet={learnedSet}
+                onJump={(idx) => { goTo(idx); setMainMode('card'); }}
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+              />
+            ) : (
+              /* FLASHCARD VIEW */
+              <div className="flex-1 flex flex-col items-center justify-between px-4 py-4 max-w-2xl mx-auto w-full overflow-y-auto">
+                {activeCards.length === 0 ? (
+                  <div className="flex-1 flex items-center justify-center">
+                    <div className="text-center p-8 rounded-2xl bg-cardbg border border-[#333] max-w-md anim-fadein">
+                      <div className="text-4xl mb-3">
+                        {selectedDays.length === 0 ? '📅' : '🎉'}
+                      </div>
+                      <div className="text-base font-bold text-gray-200 mb-1">
+                        {selectedDays.length === 0
+                          ? 'Chưa chọn ngày nào'
+                          : onlyUnlearned
+                          ? 'Bạn đã thuộc hết tất cả thẻ trong bài này!'
+                          : 'Không có thẻ nào trong danh sách.'}
+                      </div>
+                      <div className="text-xs text-gray-400 mb-4">
+                        {selectedDays.length === 0
+                          ? 'Vui lòng chọn ít nhất một ngày từ bộ chọn ngày ở trên để bắt đầu học.'
+                          : 'Xuất sắc! Hãy chuyển sang chế độ "Ôn tập" để kiểm tra phản xạ hoặc chọn thêm ngày.'}
+                      </div>
+                      <div className="flex justify-center gap-3">
+                        {selectedDays.length === 0 && dayOptions.length > 0 && (
+                          <button
+                            onClick={() => handleDaysChange([dayOptions[0]])}
+                            className="px-5 py-2 rounded-xl text-xs font-bold bg-gold text-darkbg shadow-md hover:bg-goldLight"
+                          >
+                            Chọn {dayOptions[0]}
+                          </button>
+                        )}
+                        {onlyUnlearned && selectedDays.length > 0 && (
+                          <button
+                            onClick={() => { setOnlyUnlearned(false); setLearnedSet(new Set()); }}
+                            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#333] text-gray-200 hover:text-white"
+                          >
+                            Ôn lại toàn bộ
+                          </button>
+                        )}
+                        {selectedDays.length > 0 && (
+                          <button
+                            onClick={() => setMainMode('quiz')}
+                            className="px-5 py-2 rounded-xl text-xs font-bold bg-gold text-darkbg shadow-md hover:bg-goldLight"
+                          >
+                            🎯 Sang Ôn tập (Quiz)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Meta stats bar */}
+                    <div className="w-full flex items-center justify-between text-xs text-gray-400 mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-gold text-sm">
+                          {clampedIdx + 1} / {activeCards.length}
+                        </span>
+                        {learnedSet.size > 0 && (
+                          <span className="badge" style={{ background: '#1a2e1a', color: '#4caf7d', border: '1px solid #2a4a2a' }}>
+                            ✓ {learnedSet.size} đã thuộc
+                          </span>
+                        )}
+                        {isShuffled && (
+                          <span className="badge" style={{ background: '#1a1a2e', color: '#5b9de0', border: '1px solid #2a3a5a' }}>
+                            🔀 Đang trộn
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          const t = currentCard?.character || currentCard?.word || currentCard?.front || currentCard?.reading;
+                          speakJP(t);
+                        }}
+                        className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gold transition-colors"
+                        title="Nghe phát âm (Phím R)"
+                      >
+                        🔊 <span>Nghe (R)</span>
+                      </button>
+                    </div>
+
+                    {/* Card Container */}
+                    <div className="w-full anim-fadein">
+                      <Flashcard
+                        card={currentCard}
+                        courseId={course}
+                        studyType={studyType}
+                        groupLabel={flashcardGroupLabel}
+                        isFlipped={isFlipped}
+                        isReverse={isReverse}
+                        onFlip={flipCard}
+                      />
+                    </div>
+
+                    {/* Footer Controls & Progress */}
+                    <div className="w-full mt-4 flex flex-col gap-3">
+                      {/* Progress Bar */}
+                      <div className="w-full rounded-full overflow-hidden h-1.5 bg-[#262626]">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${progress}%`,
+                            background: 'linear-gradient(90deg, #a8862a, #d4af37, #f0d060)'
+                          }}
+                        />
+                      </div>
+
+                      {/* Main action row */}
+                      <div className="flex items-center gap-2.5">
+                        {/* Prev Button */}
+                        <button
+                          id="btn-prev"
+                          onClick={prevCard}
+                          disabled={clampedIdx === 0}
+                          className="flex items-center justify-center w-12 h-12 rounded-xl text-xl font-bold bg-cardbg border border-[#333] text-gray-300 hover:text-gold hover:border-gold disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
+                          title="Thẻ trước (←)"
+                        >
+                          ‹
+                        </button>
+
+                        {/* Mark Learned Button */}
+                        <button
+                          id="btn-mark-learned"
+                          onClick={isCurrentLearned ? unmarkLearned : markLearned}
+                          className={`flex-1 h-12 rounded-xl font-bold text-sm transition-all border ${isCurrentLearned ? 'bg-[#1a2e1a] border-[#4caf7d] text-[#4caf7d]' : 'bg-cardbg border-gold text-gold hover:bg-[#2e2610]'}`}
+                          title="Đánh dấu đã thuộc (Phím M)"
+                        >
+                          {isCurrentLearned ? '✓ Đã thuộc – Bỏ đánh dấu' : '★ Đánh dấu đã thuộc'}
+                        </button>
+
+                        {/* Flip Button */}
+                        <button
+                          id="btn-flip"
+                          onClick={flipCard}
+                          className={`flex items-center justify-center w-12 h-12 rounded-xl text-base font-bold border transition-all flex-shrink-0 ${isFlipped ? 'bg-[#2e1a00] border-gold text-gold' : 'bg-[#282828] border-[#3f3f3f] text-gray-400 hover:text-white'}`}
+                          title="Lật thẻ (Space)"
+                        >
+                          {isFlipped ? '🔀' : '↩'}
+                        </button>
+
+                        {/* Next Button */}
+                        <button
+                          id="btn-next"
+                          onClick={nextCard}
+                          disabled={clampedIdx >= activeCards.length - 1}
+                          className="flex items-center justify-center w-12 h-12 rounded-xl text-xl font-bold bg-cardbg border border-[#333] text-gray-300 hover:text-gold hover:border-gold disabled:opacity-30 disabled:cursor-not-allowed transition-all flex-shrink-0"
+                          title="Thẻ tiếp theo (→)"
+                        >
+                          ›
+                        </button>
+                      </div>
+
+                      {/* Hotkey Guide */}
+                      <div className="hidden sm:flex justify-center gap-6 text-[11px] text-gray-500 select-none">
+                        <span><kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">Space</kbd> Lật thẻ</span>
+                        <span><kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">← →</kbd> Chuyển thẻ</span>
+                        <span><kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">R</kbd> Nghe</span>
+                        <span><kbd className="px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 border border-[#333]">M</kbd> Thuộc</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
