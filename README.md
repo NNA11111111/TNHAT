@@ -47,11 +47,12 @@ tnhat/
 ├── .gitignore                  # Cấu hình bỏ qua file rác khi đưa lên Git
 ├── docs/                       # Tài liệu PDF giáo trình gốc
 │   ├── DUNGMORI_Tổng hợp N3 (Ebook).pdf
-│   └── 【DUT】中級へ行こう単語リスト.pdf
+│   ├── 【DUT】中級へ行こう単語リスト.pdf
+│   └── nguphap.pdf             # Ngữ pháp Trung Cấp (中級へ行こう)
 └── scripts/                    # Bộ công cụ trích xuất và kiểm tra dữ liệu
-    ├── extract_data_final.py   # Trích xuất dữ liệu từ PDF sang JSON
+    ├── extract_data_final.py   # Trích xuất dữ liệu từ cả 3 PDF sang JSON (chunk 20 mục/ngày)
     ├── build_similarity_db.py  # Xây dựng cơ sở dữ liệu tương quan Kanji
-    └── verify_data.py          # Kiểm tra tính toàn vẹn của dữ liệu
+    └── verify_data.py          # Kiểm tra tính toàn vẹn của dữ liệu và distractors
 ```
 
 ---

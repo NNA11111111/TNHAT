@@ -27,10 +27,16 @@ for day, items in d['dungmori']['grammar'].items():
             checks.append(f"Grammar {g.get('front')} bad decoy count")
 
 # 4. Vocab CK
-for day, items in d['chukyu']['vocab'].items():
+for day, items in d.get('chukyu', {}).get('vocab', {}).items():
     for v in items:
         if len(v.get('jap_decoys', [])) != 3 or len(v.get('viet_decoys', [])) != 3:
             checks.append(f"CK Vocab {v.get('word')} bad decoy count")
+
+# 5. Grammar CK
+for day, items in d.get('chukyu', {}).get('grammar', {}).items():
+    for g in items:
+        if len(g.get('jap_decoys', [])) != 3 or len(g.get('viet_decoys', [])) != 3:
+            checks.append(f"CK Grammar {g.get('front')} bad decoy count")
 
 print(f"Total issues found: {len(checks)}")
 if checks:

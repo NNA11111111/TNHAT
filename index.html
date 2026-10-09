@@ -1289,7 +1289,10 @@
                     className="rounded-lg pl-3 pr-8 py-1.5 text-xs font-bold outline-none cursor-pointer border border-[#333] bg-[#242424] text-goldLight"
                   >
                     {course === 'chukyu' ? (
-                      <option value="vocab">語 Từ Vựng (Chukyu)</option>
+                      <>
+                        <option value="vocab">語 Từ Vựng (Chukyu)</option>
+                        <option value="grammar">文 Ngữ Pháp (Chukyu)</option>
+                      </>
                     ) : (
                       <>
                         <option value="kanji">字 Hán Tự</option>
@@ -1737,7 +1740,9 @@
       const handleCourseChange = (newCourse) => {
         setCourse(newCourse);
         if (newCourse === 'chukyu') {
-          setStudyType('vocab');
+          if (studyType !== 'vocab' && studyType !== 'grammar') {
+            setStudyType('vocab');
+          }
         } else if (newCourse === 'dungmori' && studyType !== 'kanji' && studyType !== 'vocab' && studyType !== 'grammar') {
           setStudyType('kanji');
         }
@@ -1750,7 +1755,10 @@
       // Available Study Types
       const availableTypes = useMemo(() => {
         if (course === 'chukyu') {
-          return [{ id: 'vocab', label: 'Từ Vựng (Chukyu)', icon: '語' }];
+          return [
+            { id: 'vocab', label: 'Từ Vựng (Chukyu)', icon: '語' },
+            { id: 'grammar', label: 'Ngữ Pháp (Chukyu)', icon: '文' },
+          ];
         }
         return [
           { id: 'kanji', label: 'Hán Tự', icon: '字' },
