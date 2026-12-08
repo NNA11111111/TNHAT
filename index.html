@@ -55,32 +55,15 @@
       font-family: 'Inter', sans-serif;
     }
 
-    /* ===== INTERACTIVE STRIPED MASK ===== */
-    /* Exact formula: repeating-linear-gradient(45deg, #444, #444 10px, #333 10px, #333 20px) */
-    .striped-mask,
-    ruby > rt {
+    /* ===== CÁCH ĐỌC / FURIGANA (hiển thị rõ, không che) ===== */
+    .reading-chip {
       display: inline-block;
-      background: repeating-linear-gradient(45deg, #444, #444 10px, #333 10px, #333 20px) !important;
-      color: transparent !important;
-      text-shadow: none !important;
-      border-radius: 4px;
-      cursor: pointer;
-      user-select: none;
-      min-width: 1.6em;
-      min-height: 1.1em;
+      background: #262626;
+      border: 1px solid #3a3a3a;
       vertical-align: middle;
-      transition: background 0.2s ease, color 0.2s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
-
-    /* Revealed on hover or via .revealed class (click) */
-    .striped-mask:hover,
-    .striped-mask.revealed,
-    ruby > rt:hover,
-    ruby > rt.revealed {
-      background: transparent !important;
-      color: #f0d060 !important;
-      box-shadow: none !important;
+    ruby > rt {
+      color: #f0d060;
     }
 
     /* ===== RUBY / FURIGANA POSITIONING ===== */
@@ -247,42 +230,18 @@
     }
 
     // ─────────────────────────────────────────────────────────────────────
-    // STRIPED MASK INLINE COMPONENT
+    // READING CHIP (hiển thị cách đọc, không che)
     // ─────────────────────────────────────────────────────────────────────
-    function StripedMask({ children, className = '', defaultRevealed = false }) {
-      const [revealed, setRevealed] = useState(defaultRevealed);
-      return (
-        <span
-          className={`striped-mask ${revealed ? 'revealed' : ''} ${className}`}
-          onClick={(e) => { e.stopPropagation(); setRevealed(r => !r); }}
-          title={revealed ? 'Nhấp để ẩn' : 'Nhấp để xem'}
-        >
-          {children}
-        </span>
-      );
+    function ReadingChip({ children, className = '' }) {
+      return <span className={`reading-chip ${className}`}>{children}</span>;
     }
 
     // ─────────────────────────────────────────────────────────────────────
-    // HTML WITH RUBY COMPONENT (Enables click-to-reveal on <rt>)
+    // HTML WITH RUBY COMPONENT (furigana hiển thị trực tiếp)
     // ─────────────────────────────────────────────────────────────────────
     function RubyContent({ html, className = '' }) {
-      const containerRef = useRef(null);
-
-      useEffect(() => {
-        if (!containerRef.current) return;
-        const rts = containerRef.current.querySelectorAll('rt');
-        rts.forEach(rt => {
-          rt.onclick = (e) => {
-            e.stopPropagation();
-            rt.classList.toggle('revealed');
-          };
-          rt.title = 'Nhấp/Rê chuột để xem Furigana';
-        });
-      }, [html]);
-
       return (
         <span
-          ref={containerRef}
           className={className}
           dangerouslySetInnerHTML={{ __html: html }}
         />
@@ -293,7 +252,6 @@
     // KANJI FRONT CARD
     // ─────────────────────────────────────────────────────────────────────
     function KanjiFront({ card, groupLabel }) {
-      const allReadings = [...(card.on || []), ...(card.kun || [])];
       return (
         <div className="flex flex-col h-full p-6 select-none justify-between">
           <div className="flex items-center justify-between">
@@ -301,24 +259,9 @@
               {groupLabel}
             </span>
             <span className="text-xs font-semibold text-gray-400">
-              Âm Hán Việt &amp; Nghĩa?
+              Nghĩa &amp; Cách đọc?
             </span>
           </div>
-
-          {allReadings.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-2 mt-2">
-              {(card.on || []).map((r, i) => (
-                <StripedMask key={`on-${i}`} className="px-2.5 py-0.5 rounded font-jp text-sm font-bold text-goldLight">
-                  <span>{r}</span>
-                </StripedMask>
-              ))}
-              {(card.kun || []).map((r, i) => (
-                <StripedMask key={`kun-${i}`} className="px-2.5 py-0.5 rounded font-jp text-sm text-gray-300">
-                  <span>{r}</span>
-                </StripedMask>
-              ))}
-            </div>
-          )}
 
           <div className="flex-1 flex flex-col items-center justify-center my-2">
             <div
@@ -334,7 +277,7 @@
           </div>
 
           <div className="text-center mt-2 text-xs text-gray-500">
-            Đoán âm Hán Việt và nghĩa · Bấm ô sọc để xem cách đọc · Space để lật
+            Đoán nghĩa và cách đọc · Space để lật
           </div>
         </div>
       );
@@ -351,12 +294,14 @@
             <span className="font-jp font-black text-goldLight" style={{ fontSize: '3.5rem', lineHeight: 1 }}>
               {card.character}
             </span>
-            <div>
-              <div className="font-bold tracking-widest text-gold text-2xl">
-                {card.hanviet}
+            {card.hanviet && (
+              <div>
+                <div className="font-bold tracking-widest text-gold text-2xl">
+                  {card.hanviet}
+                </div>
+                <div className="text-xs text-gray-400">Âm Hán Việt</div>
               </div>
-              <div className="text-xs text-gray-400">Âm Hán Việt</div>
-            </div>
+            )}
             <button
               onClick={(e) => { e.stopPropagation(); onSpeak(card.character); }}
               className="ml-auto p-2.5 rounded-xl transition-all hover:text-gold"
@@ -379,17 +324,27 @@
               <div className="badge mb-1.5" style={{ background: '#1a1a2e', color: '#5b9de0', border: '1px solid #2a3a5a' }}>
                 ÂM ĐỌC (ON / KUN)
               </div>
-              <div className="flex flex-wrap gap-2">
-                {(card.on || []).map((r, i) => (
-                  <StripedMask key={`on-${i}`} className="px-2.5 py-1 rounded font-jp font-bold text-sm text-goldLight">
-                    <span>{r}</span>
-                  </StripedMask>
-                ))}
-                {(card.kun || []).map((r, i) => (
-                  <StripedMask key={`kun-${i}`} className="px-2.5 py-1 rounded font-jp text-sm text-gray-300">
-                    <span>{r}</span>
-                  </StripedMask>
-                ))}
+              <div className="flex flex-col gap-1.5">
+                {(card.on || []).length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-gray-500 w-8">On</span>
+                    {card.on.map((r, i) => (
+                      <ReadingChip key={`on-${i}`} className="px-2.5 py-1 rounded font-jp font-bold text-sm text-goldLight">
+                        <span>{r}</span>
+                      </ReadingChip>
+                    ))}
+                  </div>
+                )}
+                {(card.kun || []).length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-gray-500 w-8">Kun</span>
+                    {card.kun.map((r, i) => (
+                      <ReadingChip key={`kun-${i}`} className="px-2.5 py-1 rounded font-jp text-sm text-gray-300">
+                        <span>{r}</span>
+                      </ReadingChip>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -411,7 +366,7 @@
                         <span className="font-jp text-lg font-bold text-gray-100">
                           <RubyContent html={ex.furigana_html || ex.word} />
                         </span>
-                        {ex.reading && (
+                        {ex.reading && !ex.furigana_html && (
                           <span className="text-xs text-gray-500 font-jp">
                             【{ex.reading}】
                           </span>
@@ -447,15 +402,10 @@
             <span className="badge" style={{ background: '#2e1e00', color: '#d4af37', border: '1px solid #5a4010' }}>
               {courseLabel} · {groupLabel}
             </span>
-            <span className="text-xs font-semibold text-gray-500">Nghĩa?</span>
+            <span className="text-xs font-semibold text-gray-500">Nghĩa &amp; Cách đọc?</span>
           </div>
 
           <div className="flex-1 flex flex-col items-center justify-center gap-4">
-            {card.reading && card.reading !== displayWord && (
-              <StripedMask className="px-3 py-1 rounded-lg font-jp text-lg font-bold text-goldLight">
-                <span>{card.reading}</span>
-              </StripedMask>
-            )}
 
             <div
               className="font-jp font-bold text-center leading-tight break-words text-goldLight"
@@ -470,7 +420,7 @@
           </div>
 
           <div className="text-center mt-2 text-xs text-gray-500">
-            Đoán nghĩa · Bấm ô sọc để xem cách đọc · Space để lật
+            Đoán nghĩa và cách đọc · Space để lật
           </div>
         </div>
       );
@@ -491,9 +441,9 @@
               {card.reading && (
                 <div className="text-sm font-jp text-gray-400 mt-2 flex items-center gap-2">
                   <span>Cách đọc:</span>
-                  <StripedMask className="px-2.5 py-0.5 rounded font-jp font-semibold text-gold">
+                  <ReadingChip className="px-2.5 py-0.5 rounded font-jp font-semibold text-gold">
                     <span>【{card.reading}】</span>
-                  </StripedMask>
+                  </ReadingChip>
                 </div>
               )}
             </div>
@@ -1033,7 +983,7 @@
                 reading: [...(k.on || []), ...(k.kun || [])].join(', '),
                 japDecoys: k.jap_decoys || [],
                 vietDecoys: k.viet_decoys || [],
-                tag: `Hán tự [${k.hanviet || ''}]${originTag}`
+                tag: `Hán tự${k.hanviet ? ` [${k.hanviet}]` : ''}${originTag}`
               });
             }
             // 2. Kanji Examples
@@ -1290,6 +1240,7 @@
                   >
                     {course === 'chukyu' ? (
                       <>
+                        <option value="kanji">字 Hán Tự (Chukyu)</option>
                         <option value="vocab">語 Từ Vựng (Chukyu)</option>
                         <option value="grammar">文 Ngữ Pháp (Chukyu)</option>
                       </>
@@ -1740,8 +1691,8 @@
       const handleCourseChange = (newCourse) => {
         setCourse(newCourse);
         if (newCourse === 'chukyu') {
-          if (studyType !== 'vocab' && studyType !== 'grammar') {
-            setStudyType('vocab');
+          if (studyType !== 'kanji' && studyType !== 'vocab' && studyType !== 'grammar') {
+            setStudyType('kanji');
           }
         } else if (newCourse === 'dungmori' && studyType !== 'kanji' && studyType !== 'vocab' && studyType !== 'grammar') {
           setStudyType('kanji');
@@ -1756,6 +1707,7 @@
       const availableTypes = useMemo(() => {
         if (course === 'chukyu') {
           return [
+            { id: 'kanji', label: 'Hán Tự (Chukyu)', icon: '字' },
             { id: 'vocab', label: 'Từ Vựng (Chukyu)', icon: '語' },
             { id: 'grammar', label: 'Ngữ Pháp (Chukyu)', icon: '文' },
           ];
