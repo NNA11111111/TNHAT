@@ -10,7 +10,7 @@ Giao diện hiện đại tông tối (**Dark Theme `#1a1a1a`**) phối viền v
 
 ### 1. 🃏 Flashcard Học Tập Thông Minh
 * **Lật thẻ 3D mượt mà:** Chuyển đổi linh hoạt giữa mặt trước và mặt sau (Phím tắt `Space`).
-* **Che / Mở Furigana tương tác (Striped Mask):** Mặc định che cách đọc của Hán tự bằng lớp sọc bảo mật. Rê chuột hoặc nhấp chuột để mở xem Furigana.
+* **Mặt trước chỉ có chữ Hán / từ, mặt sau có đủ nghĩa và cách đọc:** Âm On/Kun và Furigana hiển thị rõ ở mặt sau, không còn lớp sọc che.
 * **Chuyển chiều học:** Hỗ trợ học xuôi (*Nhật → Việt*) và học ngược (*Việt → Nhật*).
 * **Đánh dấu đã thuộc:** Lọc thẻ chưa thuộc để tập trung ôn tập hiệu quả.
 * **Phát âm tiếng Nhật chuẩn:** Tích hợp Speech Synthesis API đọc to từ vựng tiếng Nhật (Phím tắt `R`).
@@ -48,9 +48,11 @@ tnhat/
 ├── docs/                       # Tài liệu PDF giáo trình gốc
 │   ├── DUNGMORI_Tổng hợp N3 (Ebook).pdf
 │   ├── 【DUT】中級へ行こう単語リスト.pdf
+│   ├── kanji chukyu.pdf        # Kanji Trung Cấp (中級漢字) – 10 bài / 169 chữ
 │   └── nguphap.pdf             # Ngữ pháp Trung Cấp (中級へ行こう)
 └── scripts/                    # Bộ công cụ trích xuất và kiểm tra dữ liệu
     ├── extract_data_final.py   # Trích xuất dữ liệu từ cả 3 PDF sang JSON (chunk 20 mục/ngày)
+    ├── extract_kanji_chukyu.py # Trích Kanji Trung Cấp từ PDF vào data.json/data.js (chukyu.kanji)
     ├── build_similarity_db.py  # Xây dựng cơ sở dữ liệu tương quan Kanji
     └── verify_data.py          # Kiểm tra tính toàn vẹn của dữ liệu và distractors
 ```
