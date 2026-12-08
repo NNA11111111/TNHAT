@@ -259,7 +259,7 @@
               {groupLabel}
             </span>
             <span className="text-xs font-semibold text-gray-400">
-              Nghĩa &amp; Cách đọc?
+              {card.hanviet ? 'Âm Hán Việt & Từ ghép?' : 'Nghĩa & Cách đọc?'}
             </span>
           </div>
 
@@ -277,7 +277,7 @@
           </div>
 
           <div className="text-center mt-2 text-xs text-gray-500">
-            Đoán nghĩa và cách đọc · Space để lật
+            {card.hanviet ? 'Đoán âm Hán Việt và từ ghép' : 'Đoán nghĩa và cách đọc'} · Space để lật
           </div>
         </div>
       );
@@ -312,12 +312,14 @@
             </button>
           </div>
 
-          <div>
-            <div className="badge mb-1" style={{ background: '#1a2e1a', color: '#4caf7d', border: '1px solid #2a5a2a' }}>
-              Ý NGHĨA
+          {card.meaning && (
+            <div>
+              <div className="badge mb-1" style={{ background: '#1a2e1a', color: '#4caf7d', border: '1px solid #2a5a2a' }}>
+                Ý NGHĨA
+              </div>
+              <div className="text-base font-semibold text-gray-100">{card.meaning}</div>
             </div>
-            <div className="text-base font-semibold text-gray-100">{card.meaning || '—'}</div>
-          </div>
+          )}
 
           {allReadings.length > 0 && (
             <div>
@@ -487,7 +489,7 @@
             <div
               className="font-jp font-bold text-center leading-tight break-words text-goldLight"
               style={{
-                fontSize: displayStructure.length > 25 ? '1.35rem' : '1.85rem',
+                fontSize: displayStructure.length > 70 ? '1.05rem' : displayStructure.length > 25 ? '1.35rem' : '1.85rem',
                 maxWidth: '92%',
                 textShadow: '0 0 30px rgba(212,175,55,0.2)'
               }}
@@ -978,12 +980,13 @@
               rawItems.push({
                 id: `kanji-${k.character}-${k._originDay || ''}`,
                 rawJap: k.character,
-                vietMeaning: k.meaning || '',
-                hanviet: k.hanviet || '',
+                // Dũng Mori không có nghĩa riêng của chữ -> hỏi Âm Hán Việt
+                vietMeaning: k.meaning || k.hanviet || '',
+                hanviet: k.meaning ? (k.hanviet || '') : '',
                 reading: [...(k.on || []), ...(k.kun || [])].join(', '),
                 japDecoys: k.jap_decoys || [],
                 vietDecoys: k.viet_decoys || [],
-                tag: `Hán tự${k.hanviet ? ` [${k.hanviet}]` : ''}${originTag}`
+                tag: `Hán tự${k.meaning ? '' : ' · Âm Hán Việt'}${originTag}`
               });
             }
             // 2. Kanji Examples
